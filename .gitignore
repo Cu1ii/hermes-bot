@@ -33,7 +33,9 @@
 **/plans/
 **/attachments/
 **/composer-pastes/
-**/images/
+# 光影拾遗生成的日报、原图和压缩包
+guangying/workspace/aesthetics/
+guangying/cron/output/
 **/__pycache__/
 **/skills/.curator_ledger.jsonl
 **/skills/.curator_state
