@@ -65,4 +65,6 @@ description: 按 5 大标准场景模板与安全熔断规则，从需求采风�
 - 沙箱按标签复用。`docker_network: false` 会拆掉不是 `none` 的旧容器；`true` 不会拆掉已经是 `none` 的容器。保持断网，不要为下载改成 `bridge`。
 - 用户要把这些 Profile 做成可迁移仓库时，在 `~/.hermes/profiles` 建一个仓库。忽略 dotenv、token 目录、会话库、缓存，以及生成的日报目录和定时任务输出；密钥另外拷贝，不要读进提交。技能使用计数会随每次打开而变，不要纳入版本库。
 - 删除归档用 Profile 的 `scripts/` 加 `cron create --no-agent --script`，不要交给模型在容器里删。脚本必须先校验 zip 再删，且只处理该 workspace 里已结束的日期目录。
+- 用户明确说某个组件不在这条路上之后，不要再去查那个组件。卡点只按用户指定的那一层查。
+- `hermes profile delete <name> -y` 会删掉整个 Profile 目录，但会在 `~/.hermes/profiles/.deleted/<name>` 留下内容为 `deleted` 的墓碑，防止以后再 `hermes -p <name>` 时重建空目录。用户要这个名字从 profiles 目录消失时，删掉这个文件，`.deleted` 空了就一起删。不要把墓碑说成数据还在。主网关不用为这次删除重启；`hermes gateway list` 里没有该名字、default PID 没变即可。Telegram 上的 Bot 账号不会随之注销，Token 已随 Profile 删除，只能让用户在 BotFather 里 `/deletebot`。
 - 创建后 `plugins.enabled` 可能自动多出 mobile / qq / weixin，并把 `mobile_device` 加进工具集。保留 `_default_plugins_installed`，把未要求的插件放进 `disabled`。
