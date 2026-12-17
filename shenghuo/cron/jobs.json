@@ -1,0 +1,111 @@
+{
+  "jobs": [
+    {
+      "id": "67b58fce0245",
+      "name": "订阅续费提醒",
+      "prompt": "这是每周一 9:00（Asia/Shanghai）的订阅检查。按 subscription-tracker-notion 做，并读 memory/subscriptions.md。\n\n今天用 Asia/Shanghai。用 notion MCP 读「我的订阅」https://app.notion.com/p/42b415ced58281b0ad86db69368ef2d4 ，订阅清单数据源 42b415ce-d582-8159-b6e6-000b37e84c39 ，月度花费数据源 42c415ce-d582-81cc-a947-000bd2462e45 。页面上改过的值以页面为准。\n\n若今天是当月第一个周一，且该月还没有月度花费行，按 skill 新建一行并刷新汇率。已有就不要新建，也不要改已有行的数字。\n\n然后只读核对。要提醒的是：下次续费在 7 到 14 天内（含两端），以及 7 天内到期或已过期、当月明细里还没标成已扣的。没有要提醒的，最终回复只写 [SILENT]。汇率没刷出来时，说明沿用了哪一天的汇率。\n\n有要提醒的：列出名称、原价、这次人民币金额、续费日、续费链接。这一轮不要改下次续费日期，不要改实际扣款。等之后的消息确认名称，再按 skill 更新。",
+      "skills": [
+        "subscription-tracker-notion"
+      ],
+      "skill": "subscription-tracker-notion",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 9 * * 1",
+        "display": "0 9 * * 1"
+      },
+      "schedule_display": "0 9 * * 1",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-14T20:50:59.050095+08:00",
+      "next_run_at": "2026-12-21T09:00:00+08:00",
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "bot-chat:shenghuo",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-6983844b58c26e8aba6147546f1edb6fa56f668efd5c544b5e32aed40def4e86",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:501",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/Users/fyj/.hermes/profiles/shenghuo/workspace",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "id": "33168d61a3e7",
+      "name": "生活费发放提醒",
+      "prompt": "这是每月 22 日 8:30（Asia/Shanghai）的生活费发放提醒。按 spending-ledger-notion 做，并读 memory/spending.md。\n\n今天用 Asia/Shanghai。用 notion MCP 读消费账本 https://app.notion.com/p/432415ced582812fa52df07c52a4511d 。当前余额数据源 432415ce-d582-8102-97c0-000b70cf5d5f ，生活费账期数据源 432415ce-d582-81f2-affd-000b998fff02 。页面上改过的值以页面为准。剩余总额按预期算，不用对账数。\n\n这一期从今天（或本次应发放的 22 日）起到下月 21 日。不要把 1500 或上一期金额说成这期预期。\n\n最终回复只问这期实际发了多少：写明今天是发放日、这一期起止。可以带一句当前剩余总额。上一期如果还是未对账，加一句。这一轮不要改 Notion，不要扣剩余总额，不要记订阅，不要自己填金额。",
+      "skills": [
+        "spending-ledger-notion"
+      ],
+      "skill": "spending-ledger-notion",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "30 8 22 * *",
+        "display": "30 8 22 * *"
+      },
+      "schedule_display": "30 8 22 * *",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-12-14T20:51:02.647024+08:00",
+      "next_run_at": "2026-12-22T08:30:00+08:00",
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "bot-chat:shenghuo",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-6983844b58c26e8aba6147546f1edb6fa56f668efd5c544b5e32aed40def4e86",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:501",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/Users/fyj/.hermes/profiles/shenghuo/workspace",
+      "timezone": "Asia/Shanghai"
+    }
+  ],
+  "updated_at": "2026-12-14T20:56:20.532159+08:00"
+}

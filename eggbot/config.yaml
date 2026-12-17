@@ -1,0 +1,64 @@
+model:
+  default: grok-4.7
+  provider: xai-oauth
+  base_url: https://cli-chat-proxy.grok.com/v1
+  api_mode: codex_responses
+voice:
+  voice_chat_mode: chained
+_config_version: 58
+plugins:
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - weixin
+  disabled: []
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
+
+platform_toolsets:
+  cli: [file, terminal, skills, memory, clarify, no_mcp]
+  telegram: [file, terminal, skills, memory, clarify, no_mcp]
+
+agent:
+  disabled_toolsets:
+    - web
+    - browser
+    - code_execution
+    - computer_use
+    - delegation
+    - connections
+    - cronjob
+
+terminal:
+  backend: local
+  cwd: /Users/fyj/.hermes/profiles/eggbot/workspace
+  home_mode: profile
+
+approvals:
+  mode: manual
+  timeout: 300
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+  deny:
+    - '*rm -rf*'
+    - '*sudo *'
+    - '*~/.ssh*'
+    - '*/.hermes/.env*'
+    - '*/.hermes/profiles/*/.env*'
+    - '*auth.json*'
+    - '*mcp-tokens*'
+    - '*curl *| *sh*'
+    - '*wget *| *sh*'
+
+command_allowlist: []
+
+security:
+  redact_secrets: true
+onboarding:
+  seen:
+    profile_build_offered: true

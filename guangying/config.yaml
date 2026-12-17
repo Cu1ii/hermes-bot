@@ -1,0 +1,58 @@
+model:
+  default: grok-4.7
+  provider: xai-oauth
+  base_url: https://cli-chat-proxy.grok.com/v1
+  api_mode: codex_responses
+voice:
+  voice_chat_mode: chained
+_config_version: 58
+plugins:
+  enabled:
+    - google
+    - digest-images
+  disabled:
+    - hermes-mobile-app-connector
+    - qqbot
+    - weixin
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
+
+# 场景 3：私聊·联网非敏感知识库检索与更新
+# 内置 web 和 vision 在宿主机上做 SSRF。容器断网，禁止在容器里解析或下载。
+# 仍然只挂本 Profile 的 workspace，不挂私人目录或 ~/.hermes
+# 定时任务：cronjob 已加入 cli/telegram，并从 disabled_toolsets 移除
+# 额外放行 vision：写分析前必须真正看图。不放行 browser / image_gen
+platform_toolsets:
+  cli: [web, file, terminal, memory, skills, clarify, no_mcp, cronjob, vision]
+  telegram: [web, file, terminal, memory, skills, clarify, no_mcp, cronjob, vision]
+
+agent:
+  disabled_toolsets:
+    - code_execution
+    - computer_use
+    - delegation
+    - connections
+
+terminal:
+  backend: docker
+  cwd: /workspace
+  container_persistent: false
+  docker_mount_cwd_to_workspace: false
+  docker_network: false
+  docker_forward_env: []
+  docker_volumes:
+    - "/Users/fyj/.hermes/profiles/guangying/workspace:/workspace:rw"
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+command_allowlist: []
+
+security:
+  redact_secrets: true

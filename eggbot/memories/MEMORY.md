@@ -1,0 +1,1 @@
+Named Hermes profiles (eggbot, guangying, netops, shenghuo) are served by the default multiplexer. `hermes -p <name> gateway restart` only unserves and reattaches that profile; host PID stays. Bare `hermes gateway restart` and `gateway restart --all` take down the host gateway and the current chat.

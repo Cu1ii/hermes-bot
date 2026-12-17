@@ -1,0 +1,1 @@
+User wants non-interactive commands run by the agent, with the reply limited to what was done and the result. Only steps the user must do personally (model picker, gateway QR setup, MCP browser login) are handed over as commands.

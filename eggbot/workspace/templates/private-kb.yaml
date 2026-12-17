@@ -1,0 +1,37 @@
+# 场景 3：私聊·联网非敏感知识库检索与更新
+# 内置 web 跑在宿主机侧，容器保持断网；严禁挂载私人目录或 ~/.hermes
+# 如有定时任务需求：将 cronjob 加入 cli/telegram 并从 disabled_toolsets 移除
+platform_toolsets:
+  cli: [web, file, terminal, memory, skills, clarify, no_mcp]
+  telegram: [web, file, terminal, memory, skills, clarify, no_mcp]
+
+agent:
+  disabled_toolsets:
+    - code_execution
+    - computer_use
+    - delegation
+    - connections
+    - cronjob
+
+terminal:
+  backend: docker
+  cwd: /workspace
+  container_persistent: false
+  docker_mount_cwd_to_workspace: false
+  docker_network: false
+  docker_forward_env: []
+  docker_volumes:
+    - "/Users/fyj/.hermes/profiles/<BOT_NAME>/workspace:/workspace:rw"
+    # 挂载非敏感知识库（仅检索用 :ro，需更新写入用 :rw 并建议初始化 Git）：
+    # - "/Users/fyj/path/to/public-kb:/workspace/kb:rw"
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+command_allowlist: []
+
+security:
+  redact_secrets: true

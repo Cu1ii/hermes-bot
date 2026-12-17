@@ -1,0 +1,27 @@
+# 场景 4：私聊·外部服务器与云厂商运维顾问（如 netops）
+# 纯顾问模式：不登录远端机器、不操作宿主机，开 web 查官方文档/报错/CVE
+# 如有定时任务需求：将 cronjob 加入 cli/telegram 并从 disabled_toolsets 移除
+platform_toolsets:
+  cli: [web, memory, skills, clarify, no_mcp]
+  telegram: [web, memory, skills, clarify, no_mcp]
+
+agent:
+  disabled_toolsets:
+    - terminal
+    - file
+    - code_execution
+    - computer_use
+    - delegation
+    - connections
+    - cronjob
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+command_allowlist: []
+
+security:
+  redact_secrets: true

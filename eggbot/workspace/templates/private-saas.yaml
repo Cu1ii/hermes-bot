@@ -1,0 +1,38 @@
+# 场景 1：私聊·云端生活助理（如 shenghuo）
+# 合并到新 Profile 的 config.yaml 时保留原 model/voice/_config_version/plugins
+platform_toolsets:
+  cli: [memory, skills, cronjob, clarify, <MCP_SERVER_NAME>]
+  telegram: [memory, skills, cronjob, clarify, <MCP_SERVER_NAME>]
+
+agent:
+  disabled_toolsets:
+    - terminal
+    - file
+    - code_execution
+    - web
+    - browser
+    - computer_use
+    - delegation
+    - connections
+
+mcp_servers:
+  <MCP_SERVER_NAME>:
+    url: "<OFFICIAL_HTTPS_MCP_URL>"
+    auth: oauth
+    tools:
+      include:
+        - "<EXACT_READ_TOOL>"
+        - "<EXACT_WRITE_TOOL>"
+      exclude:
+        - "<DELETE_OR_SHARE_TOOL>"
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+command_allowlist: []
+
+security:
+  redact_secrets: true

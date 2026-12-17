@@ -1,0 +1,27 @@
+# 场景 2：私聊·联网问答与情报检索
+# 注意：不要将 browser 加入 disabled_toolsets，否则会连带禁用 web_search
+# 如有定时任务需求：将 cronjob 加入 cli/telegram 并从 disabled_toolsets 移除
+platform_toolsets:
+  cli: [web, memory, skills, clarify, no_mcp]
+  telegram: [web, memory, skills, clarify, no_mcp]
+
+agent:
+  disabled_toolsets:
+    - terminal
+    - file
+    - code_execution
+    - computer_use
+    - delegation
+    - connections
+    - cronjob
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+command_allowlist: []
+
+security:
+  redact_secrets: true

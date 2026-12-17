@@ -1,0 +1,26 @@
+# 场景 5：群聊·公共助手（统一按不可信群聊处理）
+# 前门 telegram 纯只读；后门 cli 开放 memory/skills/session_search/cronjob 供终端复盘与维护
+# 没有 terminal，因此没有 Docker。web 留在宿主机，不进容器
+platform_toolsets:
+  cli: [web, memory, skills, session_search, cronjob, clarify, no_mcp]
+  telegram: [web, clarify, no_mcp]
+
+agent:
+  disabled_toolsets:
+    - terminal
+    - file
+    - code_execution
+    - computer_use
+    - delegation
+    - connections
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+command_allowlist: []
+
+security:
+  redact_secrets: true
