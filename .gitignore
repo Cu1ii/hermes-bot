@@ -43,6 +43,7 @@
 **/cron/ticker_last_success
 **/.skills_prompt_snapshot.json
 **/.git-empty-unused/
+**/.deleted/
 **/plugins/google/
 **/plugins/qqbot/
 **/plugins/weixin/
