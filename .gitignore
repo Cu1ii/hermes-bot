@@ -35,7 +35,9 @@
 **/composer-pastes/
 **/images/
 **/__pycache__/
-**/*.pyc
+**/skills/.curator_ledger.jsonl
+**/skills/.curator_state
+**/skills/.usage.json
 **/*.db
 **/cron/ticker_heartbeat
 **/cron/ticker_last_success

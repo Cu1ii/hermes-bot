@@ -25,7 +25,7 @@ description: 按 5 大标准场景模板与安全熔断规则，从需求采风�
 1. **联网与个人家底分离**：凡开启 `web` 的 Bot，严禁同时挂载个人隐私 SaaS MCP 或宿主机 `local` 终端/私人目录。
 2. **私聊与群聊物理隔离**：严禁把私聊 Bot 直接拉进群；凡进群的 Bot 一律使用 `group-chat.yaml`（Telegram 侧零写入权限），交接时提醒在 `.env` 写死 `TELEGRAM_GROUP_POLICY=allowlist` 与 `TELEGRAM_ALLOWED_GROUPS`。
 3. **HTTP MCP 白名单**：只接官方第一方 HTTPS 端点；必须在 `config.yaml` 写明 `tools.include` 并显式 `exclude` 删除/公开分享类工具。
-4. **Docker 与 SSRF**：个人服务如果需要 SSRF（`web`、`vision`、按 URL 下载），这些请求只在宿主机进程里做，不放进 Docker，也不要为此把 `docker_network` 打开。`private-kb` 容器保持断网，严禁挂载 `~`、`~/.hermes`、`~/.ssh` 或 `/var/run/docker.sock`，严禁改成宿主机 `local` 终端。群聊母版本来就没有 Docker：`terminal` 和 `file` 在禁用列表里，不要给群聊加终端或容器。群聊可以保留宿主机上的只读 `web`。不要改 Clash。
+4. **Docker 与 SSRF**：个人服务如果需要 SSRF（`web`、`vision`、按 URL 下载），这些请求只在宿主机进程里做，不放进 Docker，也不要为此把 `docker_network` 打开。`private-kb` 容器保持断网，严禁挂载 `~`、`~/.hermes`、`~/.ssh` 或 `/var/run/docker.sock`，严禁改成宿主机 `local` 终端。群聊母版本来就没有 Docker：`terminal` 和 `file` 在禁用列表里，不要给群聊加终端或容器，也不要把只读 `web` 一并删掉。本机 TUN 的 fake-ip（常见 `198.18.0.0/16`）会让宿主机 SSRF 在拨号前拒绝。不要改代理。只有用户明确同意放行整段 CIDR 后，才在该私聊 Profile 写 `security.fake_ip_ranges`；与回环、RFC1918、链路本地或 CGNAT 重叠的项会被丢弃。不要开 `allow_private_urls`。
 5. **降级必须单独确认**：母版做不到的能力（例如断网就存不了原图）要单独问「要不要砍掉这一条」，不能埋进整份评审单。用户说「落盘」或「按评审单创建」不等于同意被砍掉的交付。SOUL、AGENTS、技能和定时 Prompt 必须和最终选择一致，不能一处写「要下载」、另一处写「禁止下载」。
 6. **禁跨 Bot 委派**：`delegation`、`computer_use`、`connections` 一律写入 `disabled_toolsets`。
 7. **定时任务分级与预置规范**：
@@ -62,6 +62,7 @@ description: 按 5 大标准场景模板与安全熔断规则，从需求采风�
 
 ## 六、已验证的坑
 - `hermes profile create` 即使不加 `--clone`，从当前 Profile 启动时仍会拷贝 API key（不拷 bot token）。不要打开新 Profile 的 `.env` 去核对或清空。
-- 验收 `private-kb` 时容器网络必须是 `none`。若仍是 `bridge`，那是先前误开 `docker_network` 留下的沙箱；删掉该 Profile 的 hermes 沙箱容器后再测，不要再把网络打开。
+- 沙箱按标签复用。`docker_network: false` 会拆掉不是 `none` 的旧容器；`true` 不会拆掉已经是 `none` 的容器。保持断网，不要为下载改成 `bridge`。
+- 用户要把这些 Profile 做成可迁移仓库时，在 `~/.hermes/profiles` 建一个仓库。忽略 dotenv、token 目录、会话库和缓存；密钥另外拷贝，不要读进提交。
 - 删除归档用 Profile 的 `scripts/` 加 `cron create --no-agent --script`，不要交给模型在容器里删。脚本必须先校验 zip 再删，且只处理该 workspace 里已结束的日期目录。
 - 创建后 `plugins.enabled` 可能自动多出 mobile / qq / weixin，并把 `mobile_device` 加进工具集。保留 `_default_plugins_installed`，把未要求的插件放进 `disabled`。
