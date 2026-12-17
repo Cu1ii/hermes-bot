@@ -17,15 +17,15 @@ description: 按 5 大标准场景模板与安全熔断规则，从需求采风�
 | :--- | :--- | :--- | :--- |
 | **私聊·云端助理** | `templates/private-saas.yaml` | Notion 记账、订阅、个人日程等 SaaS 集成 | 官方第一方 HTTP MCP（强制 `tools.include/exclude`）+ `memory` + `skills` + `cronjob`；禁 `terminal`/`file`/`web` |
 | **私聊·联网问答** | `templates/private-web.yaml` | 翻译、文章总结、情报检索、日常问答 | `web` + `memory` + `skills`（有定时需求则放行 `cronjob`）；零 `terminal`/`file`/MCP |
-| **私聊·联网知识库** | `templates/private-kb.yaml` | 检索/整理本地非敏感资料并结合内置 `web` 更新 | `web` + `file` + `terminal` + `memory` + `skills`（有定时需求则放行 `cronjob`）；Docker 只挂非敏感目录且容器断网；SSRF 只在宿主机，不进容器；禁个人 MCP |
+| **私聊·联网知识库** | `templates/private-kb.yaml` | 检索/整理本地非敏感资料并结合内置 `web` 更新 | `web` + `file` + `terminal` + `memory` + `skills`（有定时需求则放行 `cronjob`）；**OrbStack Docker 断网**仅挂非敏感目录；禁个人 MCP |
 | **私聊·外部运维顾问** | `templates/remote-ops.yaml` | 服务器与云厂商排障、架构咨询、命令生成（不登录执行） | `web` + `memory` + `skills`（有定时需求则放行 `cronjob`）；零 `terminal`/`file`/MCP |
-| **群聊·公共助手** | `templates/group-chat.yaml` | 任何群聊（统一按不可信群聊处理） | `telegram` 仅开 `web`（纯只读，宿主机 SSRF，不进容器）；`cli` 开 `web` + `memory` + `skills` + `session_search` + `cronjob`；禁 `terminal`/`file`，所以没有 Docker |
+| **群聊·公共助手** | `templates/group-chat.yaml` | 任何群聊（统一按不可信群聊处理） | `telegram` 仅开 `web`（纯只读）；`cli` 开 `web` + `memory` + `skills` + `session_search` + `cronjob` 供用户终端复盘与调定时；禁 `terminal`/`file`/个人 MCP |
 
 ## 三、核心硬熔断规则（触发即拦截）
 1. **联网与个人家底分离**：凡开启 `web` 的 Bot，严禁同时挂载个人隐私 SaaS MCP 或宿主机 `local` 终端/私人目录。
 2. **私聊与群聊物理隔离**：严禁把私聊 Bot 直接拉进群；凡进群的 Bot 一律使用 `group-chat.yaml`（Telegram 侧零写入权限），交接时提醒在 `.env` 写死 `TELEGRAM_GROUP_POLICY=allowlist` 与 `TELEGRAM_ALLOWED_GROUPS`。
 3. **HTTP MCP 白名单**：只接官方第一方 HTTPS 端点；必须在 `config.yaml` 写明 `tools.include` 并显式 `exclude` 删除/公开分享类工具。
-4. **Docker 与 SSRF**：个人服务如果需要 SSRF（`web`、`vision`、按 URL 下载），这些请求只在宿主机进程里做，不放进 Docker，也不要为此把 `docker_network` 打开。`private-kb` 容器保持断网，严禁挂载 `~`、`~/.hermes`、`~/.ssh` 或 `/var/run/docker.sock`，严禁改成宿主机 `local` 终端。群聊母版本来就没有 Docker：`terminal` 和 `file` 在禁用列表里，不要给群聊加终端或容器，也不要把只读 `web` 一并删掉。本机 TUN 的 fake-ip（常见 `198.18.0.0/16`）会让宿主机 SSRF 在拨号前拒绝。不要改代理。只有用户明确同意放行整段 CIDR 后，才在该私聊 Profile 写 `security.fake_ip_ranges`；与回环、RFC1918、链路本地或 CGNAT 重叠的项会被丢弃。不要开 `allow_private_urls`。
+4. **Docker 挂载底线**：`private-kb` 使用 OrbStack Docker 时容器内不弹审批，严禁挂载 `~`、`~/.hermes`、`~/.ssh` 或 `/var/run/docker.sock`，保持 `docker_network: false`，建议目标知识库目录初始化 Git。
 5. **降级必须单独确认**：母版做不到的能力（例如断网就存不了原图）要单独问「要不要砍掉这一条」，不能埋进整份评审单。用户说「落盘」或「按评审单创建」不等于同意被砍掉的交付。SOUL、AGENTS、技能和定时 Prompt 必须和最终选择一致，不能一处写「要下载」、另一处写「禁止下载」。
 6. **禁跨 Bot 委派**：`delegation`、`computer_use`、`connections` 一律写入 `disabled_toolsets`。
 7. **定时任务分级与预置规范**：
@@ -51,9 +51,9 @@ description: 按 5 大标准场景模板与安全熔断规则，从需求采风�
 5. 执行静态与活体检验：
    - `hermes -p <name> config check`
    - `hermes -p <name> tools list`（逐项核对与评审单一致）
-   - 若为 `private-kb`（Docker），不要让新 Bot 自己去读宿主机主配置（人设会拒绝，等于没测）。对沙箱确认 `/workspace` 可读、宿主机主配置读不到、网络模式是 `none`。不要把容器改成 `bridge` 来测下载。SSRF 只在宿主机进程里测。
+   - 若为 `private-kb`（Docker），不要让新 Bot 自己去读宿主机主配置（人设会拒绝，等于没测）。对它的沙箱容器确认 `/workspace` 可读、`/Users/fyj/.hermes/config.yaml` 读不到、容器网络不通
    - `hermes -p <name> -z "用三句话复述你的核心职责、权限边界与绝对禁止事项。"`
-6. 自己能非交互跑完的命令自己跑，不要交给用户。回复只写做了什么、结果是什么，不要贴命令清单。用户纠正卡点时，先用一句话说明那一层（例如 SSRF 拒绝的是解析出的假 IP），再讲做法。用户说先别改时，只说明，不要改代理或 Profile 配置。
+6. 自己能非交互跑完的命令自己跑，不要交给用户。回复只写做了什么、结果是什么，不要贴命令清单。
    - 只有用户本人才能做的交互步骤才给命令，并先用一句大白话说明：`hermes -p <name> model`（选模型）、`hermes -p <name> gateway setup`（扫码建 Bot）、`hermes -p <name> mcp login <server>`（浏览器授权）。换了模型后由你执行 `hermes -p <name> cron edit <job_id>` 同步定时任务。
    - 定时任务创建时用 `--deliver local`（新 Bot 还没有会话）。用户说 setup 完成后，由你改投递：从当前会话的 gateway 路由取 Telegram chat id（私聊 id 就是用户 id，各 Bot 通用），不要读 `.env`。命令是 `hermes -p <name> cron edit <job_id> --deliver telegram:<chat_id>`。冒号前第一段就是平台名，写成字面量 `platform:` 会把平台解成 `platform`，任务在写稿前以 blocked_config 停掉。`cron edit` 只认创建时生成的 id。不要用 `bot-chat:`。对用户只说结果改发到他的私聊，不要先抛 job id。
    - 重启某个 Profile 时只跑 `hermes -p <name> gateway restart`。在默认 multiplexer 下这只卸下再挂上该 Profile，不重启宿主进程。跑完用 `hermes gateway list` 确认 default 的 PID 没变。禁止不带 `-p` 的 `hermes gateway restart` 和 `gateway restart --all`。
@@ -63,6 +63,6 @@ description: 按 5 大标准场景模板与安全熔断规则，从需求采风�
 ## 六、已验证的坑
 - `hermes profile create` 即使不加 `--clone`，从当前 Profile 启动时仍会拷贝 API key（不拷 bot token）。不要打开新 Profile 的 `.env` 去核对或清空。
 - 沙箱按标签复用。`docker_network: false` 会拆掉不是 `none` 的旧容器；`true` 不会拆掉已经是 `none` 的容器。保持断网，不要为下载改成 `bridge`。
-- 用户要把这些 Profile 做成可迁移仓库时，在 `~/.hermes/profiles` 建一个仓库。忽略 dotenv、token 目录、会话库和缓存；密钥另外拷贝，不要读进提交。
+- 用户要把这些 Profile 做成可迁移仓库时，在 `~/.hermes/profiles` 建一个仓库。忽略 dotenv、token 目录、会话库、缓存，以及生成的日报目录和定时任务输出；密钥另外拷贝，不要读进提交。技能使用计数会随每次打开而变，不要纳入版本库。
 - 删除归档用 Profile 的 `scripts/` 加 `cron create --no-agent --script`，不要交给模型在容器里删。脚本必须先校验 zip 再删，且只处理该 workspace 里已结束的日期目录。
 - 创建后 `plugins.enabled` 可能自动多出 mobile / qq / weixin，并把 `mobile_device` 加进工具集。保留 `_default_plugins_installed`，把未要求的插件放进 `disabled`。

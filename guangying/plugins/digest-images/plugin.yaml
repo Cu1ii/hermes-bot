@@ -1,6 +1,0 @@
-name: digest-images
-version: 1.0.0
-description: "Save one public https image into the guangying aesthetics day folder."
-author: eggbot
-provides_tools:
-  - save_public_image
